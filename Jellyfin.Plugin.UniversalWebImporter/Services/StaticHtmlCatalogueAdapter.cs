@@ -424,7 +424,10 @@ public sealed class StaticHtmlCatalogueAdapter
     }
 
     private static bool IsTvEpisode(JsonElement element) =>
-        GetJsonProperty(element, "@type") is { } type && JsonValueContains(type, "TVEpisode");
+    GetJsonProperty(element, "@type") is { } type && JsonValueContains(type, "TVEpisode");
+
+private static bool IsTvEpisode(JsonElement? element) =>
+    element.HasValue && IsTvEpisode(element.Value);
 
     private static int? GetJsonInteger(JsonElement? element, string propertyName)
     {
