@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Universal Web Importer</title>
+  <style>
+    #UwiDiscover { --bg:#080a10; --panel:#111621; --panel2:#171e2b; --text:#f5f7fb; --muted:#a0a9b8; --line:rgba(255,255,255,.11); --accent:#8a5cf6; color:var(--text); background:var(--bg); min-height:100vh; margin:-1em; font-family:inherit; }
+    #UwiDiscover * { box-sizing:border-box; }
+    #UwiDiscover [hidden] { display:none !important; }
+    #UwiDiscover .uwi-app { max-width:1680px; margin:0 auto; padding:0 3.2vw 54px; }
+    #UwiDiscover .uwi-topbar { height:76px; display:flex; align-items:center; gap:26px; position:relative; z-index:2; }
+    #UwiDiscover .uwi-brand { display:flex; align-items:center; gap:11px; color:#fff; text-decoration:none; min-width:max-content; }
+    #UwiDiscover .uwi-mark { width:38px; height:38px; border-radius:12px; background:linear-gradient(140deg,#a36bff,#4f46e5 55%,#162a59); display:grid; place-items:center; box-shadow:0 8px 26px rgba(100,75,230,.3); }
+    #UwiDiscover .uwi-mark svg { width:20px; height:20px; margin-left:2px; }
+    #UwiDiscover .uwi-brand strong { display:block; font-size:14px; letter-spacing:.17em; line-height:1.1; }
+    #UwiDiscover .uwi-brand small { color:#aab2c1; font-size:9px; letter-spacing:.23em; }
+    #UwiDiscover .uwi-nav { display:flex; align-items:center; gap:8px; flex:1; min-width:0; }
+    #UwiDiscover .uwi-nav button, #UwiDiscover .uwi-tool { color:#d8deea; border:0; background:transparent; border-radius:999px; padding:9px 13px; font:inherit; cursor:pointer; transition:.18s ease; }
+    #UwiDiscover .uwi-nav button:hover, #UwiDiscover .uwi-nav button.active { color:white; background:rgba(255,255,255,.1); }
+    #UwiDiscover .uwi-actions { display:flex; align-items:center; gap:8px; }
+    #UwiDiscover .uwi-search { width:min(220px,25vw); border:1px solid var(--line); border-radius:999px; background:rgba(15,20,30,.78); color:white; padding:10px 14px; outline:none; }
+    #UwiDiscover .uwi-search:focus { border-color:#9774fa; box-shadow:0 0 0 3px rgba(138,92,246,.16); }
+    #UwiDiscover .uwi-tool { border:1px solid var(--line); width:40px; height:40px; display:grid; place-items:center; padding:0; }
+    #UwiDiscover .uwi-tool svg { width:18px; height:18px; }
+    #UwiDiscover .uwi-hero { min-height:clamp(370px,48vw,600px); position:relative; overflow:hidden; border-radius:23px; background:#151c2a; border:1px solid rgba(255,255,255,.08); display:flex; align-items:flex-end; margin:5px 0 31px; isolation:isolate; }
+    #UwiDiscover .uwi-hero-bg { position:absolute; inset:0; z-index:-2; background-position:center 34%; background-size:cover; opacity:.78; transition:opacity .3s ease; }
+    #UwiDiscover .uwi-hero:after { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(90deg,rgba(5,7,12,.97) 0%,rgba(5,7,12,.78) 36%,rgba(5,7,12,.18) 75%),linear-gradient(0deg,#080a10 0%,transparent 60%); }
+    #UwiDiscover .uwi-hero-copy { padding:clamp(24px,5vw,64px); max-width:730px; }
+    #UwiDiscover .uwi-kicker { color:#c9b7ff; text-transform:uppercase; font-size:11px; letter-spacing:.24em; font-weight:700; }
+    #UwiDiscover .uwi-hero h1 { font-size:clamp(34px,5.4vw,68px); line-height:.99; letter-spacing:-.045em; margin:13px 0 14px; font-weight:800; text-shadow:0 3px 24px rgba(0,0,0,.3); }
+    #UwiDiscover .uwi-meta { display:flex; flex-wrap:wrap; gap:11px; align-items:center; color:#e1e5ee; font-size:13px; margin-bottom:13px; }
+    #UwiDiscover .uwi-rating { color:#d6c5ff; font-weight:700; }
+    #UwiDiscover .uwi-overview { color:#d0d5df; max-width:580px; line-height:1.55; font-size:14px; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+    #UwiDiscover .uwi-hero-buttons { display:flex; gap:10px; margin-top:21px; flex-wrap:wrap; }
+    #UwiDiscover .uwi-button { border:0; padding:12px 19px; border-radius:9px; background:#f5f6fa; color:#10131b; font-weight:750; cursor:pointer; display:inline-flex; align-items:center; gap:9px; transition:transform .16s ease,background .16s ease; }
+    #UwiDiscover .uwi-button:hover { transform:translateY(-2px); background:white; }
+    #UwiDiscover .uwi-button.secondary { background:rgba(255,255,255,.15); color:white; border:1px solid rgba(255,255,255,.18); backdrop-filter:blur(14px); }
+    #UwiDiscover .uwi-section { margin:29px 0 34px; }
+    #UwiDiscover .uwi-section-head { display:flex; justify-content:space-between; align-items:center; gap:16px; margin-bottom:13px; }
+    #UwiDiscover .uwi-section h2 { margin:0; color:#f6f7fb; font-size:20px; letter-spacing:-.025em; }
+    #UwiDiscover .uwi-section-head span { color:var(--muted); font-size:12px; }
+    #UwiDiscover .uwi-rail { display:grid; grid-auto-flow:column; grid-auto-columns:clamp(132px,14vw,194px); gap:13px; overflow-x:auto; overscroll-behavior-inline:contain; padding:3px 2px 13px; scroll-snap-type:x mandatory; scrollbar-width:thin; scrollbar-color:#394153 transparent; }
+    #UwiDiscover .uwi-card { position:relative; border:0; color:white; background:var(--panel); border-radius:12px; padding:0; overflow:hidden; cursor:pointer; text-align:left; aspect-ratio:2/3; scroll-snap-align:start; box-shadow:0 8px 22px rgba(0,0,0,.23); transition:transform .2s ease, box-shadow .2s ease; }
+    #UwiDiscover .uwi-card:hover, #UwiDiscover .uwi-card:focus-visible { transform:translateY(-5px) scale(1.025); box-shadow:0 15px 32px rgba(0,0,0,.4); outline:1px solid rgba(193,172,255,.8); }
+    #UwiDiscover .uwi-card img { width:100%; height:100%; object-fit:cover; display:block; background:linear-gradient(145deg,#26334a,#111621); }
+    #UwiDiscover .uwi-card .uwi-card-fallback { position:absolute; inset:0; display:grid; place-items:center; padding:18px; text-align:center; background:radial-gradient(circle at top right,rgba(140,95,246,.42),transparent 52%),linear-gradient(145deg,#25334d,#111621); font-size:16px; font-weight:700; }
+    #UwiDiscover .uwi-card:after { content:""; position:absolute; inset:35% 0 0; background:linear-gradient(transparent,rgba(4,6,10,.94)); pointer-events:none; }
+    #UwiDiscover .uwi-card-copy { position:absolute; z-index:1; bottom:0; left:0; right:0; padding:12px; }
+    #UwiDiscover .uwi-card-copy strong { display:block; line-height:1.2; font-size:13px; }
+    #UwiDiscover .uwi-card-copy small { display:block; color:#c5cad5; font-size:10px; margin-top:5px; }
+    #UwiDiscover .uwi-empty { color:var(--muted); border:1px dashed var(--line); border-radius:15px; padding:25px; line-height:1.55; background:rgba(255,255,255,.025); }
+    #UwiDiscover .uwi-status { color:var(--muted); font-size:12px; min-height:20px; margin:6px 0 15px; }
+    #UwiDiscover .uwi-loading { padding:45px 15px; color:var(--muted); text-align:center; }
+    #UwiDiscover .uwi-back { margin:8px 0 18px; display:none; }
+    #UwiDiscover .uwi-details { position:fixed; inset:0; z-index:1000; display:none; place-items:center; padding:20px; background:rgba(0,0,0,.78); backdrop-filter:blur(10px); }
+    #UwiDiscover .uwi-details.open { display:grid; }
+    #UwiDiscover .uwi-detail-panel { width:min(850px,96vw); max-height:90vh; overflow:auto; border:1px solid var(--line); border-radius:18px; background:#111722; display:grid; grid-template-columns:minmax(160px,260px) 1fr; box-shadow:0 24px 80px rgba(0,0,0,.6); }
+    #UwiDiscover .uwi-detail-poster { background:linear-gradient(145deg,#34415a,#111722); min-height:320px; background-size:cover; background-position:center; }
+    #UwiDiscover .uwi-detail-copy { padding:25px; }
+    #UwiDiscover .uwi-detail-copy h2 { margin:0 0 10px; font-size:28px; }
+    #UwiDiscover .uwi-detail-copy p { color:#c4ccda; line-height:1.6; white-space:pre-line; }
+    #UwiDiscover .uwi-people { color:#aab4c5; font-size:12px; line-height:1.6; margin:15px 0; }
+    #UwiDiscover .uwi-close { float:right; border:1px solid var(--line); background:rgba(255,255,255,.08); color:white; border-radius:999px; width:34px; height:34px; cursor:pointer; }
+    #UwiDiscover .uwi-footer { color:#7f8a9c; font-size:11px; padding:24px 0 0; border-top:1px solid var(--line); margin-top:42px; }
+    @media(max-width:720px) {
+      #UwiDiscover { margin:-.5em; }
+      #UwiDiscover .uwi-app { padding:0 15px 35px; }
+      #UwiDiscover .uwi-topbar { height:auto; padding:14px 0; flex-wrap:wrap; gap:12px; }
+      #UwiDiscover .uwi-nav { order:3; width:100%; overflow:auto; }
+      #UwiDiscover .uwi-search { width:150px; }
+      #UwiDiscover .uwi-hero { min-height:420px; border-radius:16px; }
+      #UwiDiscover .uwi-hero:after { background:linear-gradient(0deg,#080a10 0%,rgba(5,7,12,.58) 65%,rgba(5,7,12,.08)); }
+      #UwiDiscover .uwi-hero-copy { padding:25px; }
+      #UwiDiscover .uwi-detail-panel { grid-template-columns:1fr; }
+      #UwiDiscover .uwi-detail-poster { min-height:220px; }
+    }
+  </style>
+</head>
+<body>
+<div id="UwiDiscover" data-role="page" class="page type-interior">
+  <div class="uwi-app">
+    <header class="uwi-topbar">
+      <a class="uwi-brand" href="#" aria-label="Universal Web Importer home">
+        <span class="uwi-mark"><svg viewBox="0 0 24 24" fill="white" aria-hidden="true"><path d="M8 5.8c0-.8.9-1.3 1.6-.9l9.1 5.2c.8.5.8 1.6 0 2.1l-9.1 5.2c-.7.4-1.6-.1-1.6-.9V5.8z"/></svg></span>
+        <span><strong>UNIVERSAL</strong><small>WEB IMPORTER</small></span>
+      </a>
+      <nav class="uwi-nav" aria-label="Catalogue categories">
+        <button class="active" data-category="All">For You</button>
+        <button data-category="Movies">Movies</button>
+        <button data-category="Anime">Anime</button>
+        <button data-category="LiveTV">Live TV</button>
+      </nav>
+      <div class="uwi-actions">
+        <input id="uwiSearch" class="uwi-search" type="search" placeholder="Search catalogue" aria-label="Search catalogue">
+        <button id="uwiRefresh" class="uwi-tool" aria-label="Refresh catalogue" title="Refresh catalogue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.5 9a7 7 0 0 1 12-2L20 12M4 12l2.5 5a7 7 0 0 0 12-2"/></svg></button>
+        <button id="uwiSettings" class="uwi-tool" aria-label="Plugin settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.7 2.94-.08-.02a1.7 1.7 0 0 0-1.68.2l-.07.05h-3.4l-.04-.08a1.7 1.7 0 0 0-1.4-1l-.09-.01-1.7-2.94.06-.07a1.7 1.7 0 0 0 .34-1.87l-.04-.09-1.7-2.94.06-.07a1.7 1.7 0 0 0 .36-1.87l-.04-.09 1.7-2.94.08.02a1.7 1.7 0 0 0 1.68-.2l.07-.05h3.4l.04.08a1.7 1.7 0 0 0 1.4 1l.09.01 1.7 2.94-.06.07a1.7 1.7 0 0 0-.34 1.87l.04.09z"/></svg></button>
+      </div>
+    </header>
+    <div id="uwiStatus" class="uwi-status" role="status" aria-live="polite">Connecting to Jellyfin catalogue…</div>
+    <button id="uwiBack" class="uwi-button secondary uwi-back">← Back to categories</button>
+    <section id="uwiHero" class="uwi-hero" aria-label="Featured title">
+      <div class="uwi-hero-bg" id="uwiHeroBg"></div>
+      <div class="uwi-hero-copy">
+        <div class="uwi-kicker">Your curated streaming universe</div>
+        <h1 id="uwiHeroTitle">Discover something great.</h1>
+        <div id="uwiHeroMeta" class="uwi-meta"></div>
+        <div id="uwiHeroOverview" class="uwi-overview">Add a supported public source in plugin settings to begin building your catalogue.</div>
+        <div class="uwi-hero-buttons">
+          <button id="uwiHeroPlay" class="uwi-button" disabled>▶ Play</button>
+          <button id="uwiHeroDetails" class="uwi-button secondary" disabled>ⓘ More info</button>
+          <a id="uwiHeroTrailer" class="uwi-button secondary" target="_blank" rel="noopener noreferrer" hidden>▶ Trailer</a>
+        </div>
+      </div>
+    </section>
+    <main id="uwiContent"><div class="uwi-loading">Loading your catalogue…</div></main>
+    <footer class="uwi-footer">Universal Web Importer · Browse content from sources you are authorised to access. Playback availability depends on the source URL and Jellyfin client compatibility.</footer>
+  </div>
+  <div id="uwiDetails" class="uwi-details" role="dialog" aria-modal="true" aria-label="Title details">
+    <div class="uwi-detail-panel">
+      <div id="uwiDetailPoster" class="uwi-detail-poster"></div>
+      <div class="uwi-detail-copy">
+        <button id="uwiCloseDetails" class="uwi-close" aria-label="Close details">×</button>
+        <h2 id="uwiDetailTitle"></h2>
+        <div id="uwiDetailMeta" class="uwi-meta"></div>
+        <p id="uwiDetailOverview"></p>
+        <a id="uwiDetailTrailer" class="uwi-button secondary" target="_blank" rel="noopener noreferrer" hidden>▶ Watch official trailer</a>
+        <div id="uwiDetailPeople" class="uwi-people"></div>
+        <button id="uwiDetailPlay" class="uwi-button">▶ Play</button>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function () {
+    'use strict';
+    const page = document.querySelector('#UwiDiscover');
+    if (!page) return;
+    const status = page.querySelector('#uwiStatus');
+    const content = page.querySelector('#uwiContent');
+    const userId = window.ApiClient && typeof ApiClient.getCurrentUserId === 'function' ? ApiClient.getCurrentUserId() : '';
+    let channel = null;
+    let heroItem = null;
+    let currentDetail = null;
+    let currentCategory = 'All';
+    let allEntries = [];
+    let categoryEntries = {};
+    const field = (obj, upper, lower) => obj ? (obj[upper] !== undefined ? obj[upper] : obj[lower]) : undefined;
+    const listOf = obj => field(obj, 'Items', 'items') || [];
+    const itemName = item => field(item, 'Name', 'name') || 'Untitled';
+    const itemId = item => field(item, 'Id', 'id');
+    const itemOverview = item => field(item, 'Overview', 'overview') || '';
+    const hasPlayable = item => { const sources = field(item, 'MediaSources', 'mediaSources') || []; return sources.length > 0; };
+    const trailerUrl = item => {
+      const match = itemOverview(item).match(/Official trailer:\s*(https:\/\/(?:www\.)?youtube\.com\/watch\?[^\s]+)/i);
+      return match ? match[1] : '';
+    };
+    const sourcePage = item => {
+      const direct = field(item, 'HomePageUrl', 'homePageUrl');
+      if (direct) return direct;
+      const links = field(item, 'ExternalUrls', 'externalUrls') || [];
+      const first = links.find(link => field(link, 'Url', 'url'));
+      if (first) return field(first, 'Url', 'url');
+      const match = itemOverview(item).match(/Open source page:\s*(https:\/\/[^\s]+)/i);
+      return match ? match[1] : '';
+    };
+    const itemImage = item => {
+      const direct = field(item, 'ImageUrl', 'imageUrl') || field(item, 'PrimaryImageUrl', 'primaryImageUrl');
+      if (direct) return direct;
+      const tags = field(item, 'ImageTags', 'imageTags') || {};
+      const primary = tags.Primary || tags.primary;
+      const id = itemId(item);
+      if (primary && id && window.ApiClient) return ApiClient.getUrl('Items/' + encodeURIComponent(id) + '/Images/Primary?tag=' + encodeURIComponent(primary));
+      return '';
+    };
+    const metaText = item => {
+      const bits = [];
+      const date = field(item, 'PremiereDate', 'premiereDate') || field(item, 'DateCreated', 'dateCreated');
+      if (date) { const year = new Date(date).getFullYear(); if (!Number.isNaN(year) && year > 1900) bits.push(String(year)); }
+      const rating = field(item, 'CommunityRating', 'communityRating');
+      if (rating !== undefined && rating !== null && Number(rating) > 0) bits.push('★ ' + Number(rating).toFixed(1));
+      const genres = field(item, 'Genres', 'genres') || [];
+      if (genres.length) bits.push(genres.slice(0, 2).join(' · '));
+      return bits;
+    };
+    function apiUrl(path, params) {
+      const base = ApiClient.getUrl(path);
+      const q = new URLSearchParams();
+      Object.entries(params || {}).forEach(([key, value]) => { if (value !== undefined && value !== null && value !== '') q.set(key, String(value)); });
+      return base + (q.toString() ? (base.includes('?') ? '&' : '?') + q.toString() : '');
+    }
+    async function getJson(path, params) { return ApiClient.getJSON(apiUrl(path, params)); }
+    async function getChannelItems(folderId) {
+      if (!channel) return [];
+      const result = await getJson('Channels/' + encodeURIComponent(itemId(channel)) + '/Items', { folderId: folderId || undefined, userId: userId || undefined, startIndex: 0, limit: 100, fields: 'MediaSources,Overview,People,Genres,PremiereDate,DateCreated,ImageTags,ProviderIds' });
+      return listOf(result);
+    }
+    function isFolder(item) { return String(field(item, 'Type', 'type') || '').toLowerCase() === 'folder' || Boolean(field(item, 'IsFolder', 'isFolder')); }
+    function makeCard(item, category) {
+      const button = document.createElement('button');
+      button.type = 'button'; button.className = 'uwi-card';
+      const image = itemImage(item);
+      if (image) {
+        const img = document.createElement('img'); img.loading = 'lazy'; img.alt = itemName(item); img.src = image;
+        img.onerror = () => { img.remove(); const fallback = document.createElement('div'); fallback.className = 'uwi-card-fallback'; fallback.textContent = itemName(item); button.prepend(fallback); };
+        button.append(img);
+      } else {
+        const fallback = document.createElement('div'); fallback.className = 'uwi-card-fallback'; fallback.textContent = itemName(item); button.append(fallback);
+      }
+      const copy = document.createElement('span'); copy.className = 'uwi-card-copy';
+      const strong = document.createElement('strong'); strong.textContent = itemName(item);
+      const small = document.createElement('small'); small.textContent = isFolder(item) ? 'Browse collection' : (metaText(item).join(' · ') || (hasPlayable(item) ? 'Ready to play' : 'Open source')); 
+      copy.append(strong, small); button.append(copy);
+      button.addEventListener('click', () => isFolder(item) ? browseFolder(item, category) : showDetails(item));
+      return button;
+    }
+    function createRail(title, items, category, description) {
+      const section = document.createElement('section'); section.className = 'uwi-section';
+      const head = document.createElement('div'); head.className = 'uwi-section-head';
+      const h2 = document.createElement('h2'); h2.textContent = title;
+      const count = document.createElement('span'); count.textContent = items.length ? items.length + ' titles' : '';
+      head.append(h2, count);
+      const rail = document.createElement('div'); rail.className = 'uwi-rail';
+      items.forEach(item => rail.append(makeCard(item, category)));
+      section.append(head, rail);
+      if (description) { const caption = document.createElement('div'); caption.className = 'uwi-status'; caption.textContent = description; section.append(caption); }
+      return section;
+    }
+    function setHero(item) {
+      heroItem = item || null;
+      const title = page.querySelector('#uwiHeroTitle');
+      const overview = page.querySelector('#uwiHeroOverview');
+      const meta = page.querySelector('#uwiHeroMeta');
+      const bg = page.querySelector('#uwiHeroBg');
+      const trailer = page.querySelector('#uwiHeroTrailer');
+      const play = page.querySelector('#uwiHeroPlay');
+      const more = page.querySelector('#uwiHeroDetails');
+      if (!item) {
+        title.textContent = 'Discover something great.';
+        overview.textContent = 'Add a supported public source in plugin settings to begin building your catalogue.';
+        meta.replaceChildren(); bg.style.backgroundImage = ''; trailer.hidden = true;
+        play.disabled = true; more.disabled = true; return;
+      }
+      title.textContent = itemName(item); overview.textContent = itemOverview(item) || 'Explore this title from your configured source.';
+      meta.replaceChildren();
+      metaText(item).forEach((text, i) => { const span = document.createElement('span'); span.textContent = text; if (text.startsWith('★')) span.className = 'uwi-rating'; meta.append(span); });
+      const image = itemImage(item); bg.style.backgroundImage = image ? 'url("' + image.replace(/"/g, '%22') + '")' : '';
+      const trailerLink = trailerUrl(item); trailer.hidden = !trailerLink; if (trailerLink) trailer.href = trailerLink;
+      play.disabled = false; play.textContent = hasPlayable(item) ? '▶ Play' : '↗ Open source'; more.disabled = false;
+    }
+    function showEmpty(message) {
+      content.replaceChildren(); const empty = document.createElement('div'); empty.className = 'uwi-empty'; empty.textContent = message; content.append(empty);
+    }
+    async function findChannel() {
+      const result = await getJson('Channels', { userId: userId || undefined, limit: 100 });
+      const channels = listOf(result);
+      return channels.find(c => itemName(c).toLowerCase() === 'universal web importer') || null;
+    }
+    async function loadHome() {
+      status.textContent = 'Loading catalogue from Jellyfin…';
+      content.innerHTML = '<div class="uwi-loading">Loading your catalogue…</div>';
+      page.querySelector('#uwiBack').style.display = 'none';
+      try {
+        channel = await findChannel();
+        if (!channel) {
+          setHero(null);
+          showEmpty('Jellyfin does not currently report a Universal Web Importer channel. Confirm that the updated plugin is installed, enabled and has at least one enabled source, then restart Jellyfin once.');
+          status.textContent = 'Channel provider not found'; return;
+        }
+        const categoryFolders = await getChannelItems(null);
+        categoryEntries = {}; allEntries = [];
+        for (const category of categoryFolders) {
+          const categoryName = itemName(category);
+          const sourceFolders = await getChannelItems(itemId(category));
+          const collected = [];
+          for (const source of sourceFolders) {
+            const sourceItems = await getChannelItems(itemId(source));
+            sourceItems.forEach(item => { if (isFolder(item) || item) collected.push(item); });
+          }
+          categoryEntries[categoryName] = collected;
+          allEntries.push(...collected.filter(item => !isFolder(item)));
+        }
+        const movies = categoryEntries.Movies || [];
+        const anime = categoryEntries.Anime || [];
+        const live = categoryEntries.LiveTV || categoryEntries['Live TV'] || [];
+        const featured = [...movies, ...anime].find(item => !isFolder(item)) || [...movies, ...anime, ...live][0];
+        setHero(featured || null);
+        content.replaceChildren();
+        const rows = [
+          ['Continue exploring Movies', movies, 'Movies'],
+          ['Anime collection', anime, 'Anime'],
+          ['Live TV', live, 'LiveTV']
+        ];
+        rows.forEach(([label, entries, key]) => { if (entries.length) content.append(createRail(label, entries.slice(0, 40), key)); });
+        if (!rows.some(([, entries]) => entries.length)) showEmpty('Your sources are enabled, but no catalogue items were returned. Check the feed or website URL in plugin settings.');
+        status.textContent = 'Connected · ' + allEntries.length + ' media items loaded';
+      } catch (error) {
+        setHero(null); showEmpty('Unable to load the catalogue: ' + (error.message || error) + '. Check Jellyfin logs for the source error.');
+        status.textContent = 'Catalogue request failed';
+      }
+    }
+    async function browseFolder(folder, category) {
+      status.textContent = 'Opening ' + itemName(folder) + '…';
+      page.querySelector('#uwiBack').style.display = 'inline-flex';
+      try {
+        const items = await getChannelItems(itemId(folder));
+        content.replaceChildren();
+        const media = items.filter(item => !isFolder(item));
+        const folders = items.filter(isFolder);
+        if (folders.length) content.append(createRail('Collections', folders, category));
+        if (media.length) content.append(createRail(itemName(folder), media, category));
+        if (!items.length) showEmpty('This collection is empty. The source may not contain supported entries.');
+        setHero(media[0] || folder);
+        status.textContent = itemName(folder) + ' · ' + items.length + ' entries';
+      } catch (error) {
+        showEmpty('Unable to open this collection: ' + (error.message || error)); status.textContent = 'Could not open collection';
+      }
+    }
+    function showDetails(item) {
+      currentDetail = item;
+      const poster = page.querySelector('#uwiDetailPoster'); const image = itemImage(item);
+      poster.style.backgroundImage = image ? 'url("' + image.replace(/"/g, '%22') + '")' : '';
+      page.querySelector('#uwiDetailTitle').textContent = itemName(item);
+      page.querySelector('#uwiDetailOverview').textContent = itemOverview(item) || 'No description was supplied by this source.';
+      const trailer = trailerUrl(item); const trailerButton = page.querySelector('#uwiDetailTrailer'); trailerButton.hidden = !trailer; if (trailer) trailerButton.href = trailer;
+      const meta = page.querySelector('#uwiDetailMeta'); meta.replaceChildren();
+      metaText(item).forEach(text => { const span = document.createElement('span'); span.textContent = text; meta.append(span); });
+      const people = field(item, 'People', 'people') || [];
+      page.querySelector('#uwiDetailPeople').textContent = people.length ? 'Cast & crew: ' + people.map(person => field(person, 'Name', 'name')).filter(Boolean).slice(0, 12).join(' · ') : '';
+      page.querySelector('#uwiDetailPlay').textContent = hasPlayable(item) ? '▶ Play' : '↗ Open source';
+      page.querySelector('#uwiDetails').classList.add('open');
+    }
+    function playItem(item) {
+      if (!item) return;
+      try {
+        if (!hasPlayable(item)) {
+          const url = sourcePage(item);
+          if (url) { window.open(url, '_blank', 'noopener,noreferrer'); return; }
+          status.textContent = 'This catalogue entry has no playable media or source-page link.'; return;
+        }
+        if (window.playbackManager && typeof playbackManager.play === 'function') {
+          playbackManager.play({ items: [item] }); return;
+        }
+        if (window.appRouter && typeof appRouter.showItem === 'function') { appRouter.showItem(itemId(item)); return; }
+        window.location.hash = '#!/details?id=' + encodeURIComponent(itemId(item));
+      } catch (error) {
+        status.textContent = 'Could not start playback: ' + (error.message || error);
+      }
+    }
+    page.querySelector('#uwiHeroPlay').addEventListener('click', () => playItem(heroItem));
+    page.querySelector('#uwiHeroDetails').addEventListener('click', () => heroItem && showDetails(heroItem));
+    page.querySelector('#uwiHeroTrailer').addEventListener('click', event => { if (!event.currentTarget.href) event.preventDefault(); });
+    page.querySelector('#uwiDetailPlay').addEventListener('click', () => { const item = currentDetail; page.querySelector('#uwiDetails').classList.remove('open'); playItem(item); });
+    page.querySelector('#uwiCloseDetails').addEventListener('click', () => page.querySelector('#uwiDetails').classList.remove('open'));
+    page.querySelector('#uwiDetails').addEventListener('click', event => { if (event.target.id === 'uwiDetails') event.currentTarget.classList.remove('open'); });
+    page.querySelector('#uwiBack').addEventListener('click', loadHome);
+    page.querySelector('#uwiRefresh').addEventListener('click', loadHome);
+    page.querySelector('#uwiSettings').addEventListener('click', () => { window.location.hash = '#!/configurationpage?name=' + encodeURIComponent('Universal Web Importer'); });
+    page.querySelectorAll('[data-category]').forEach(button => button.addEventListener('click', () => {
+      page.querySelectorAll('[data-category]').forEach(node => node.classList.toggle('active', node === button));
+      const category = button.dataset.category; currentCategory = category;
+      if (category === 'All') { loadHome(); return; }
+      const items = categoryEntries[category] || categoryEntries[category === 'LiveTV' ? 'Live TV' : category] || [];
+      content.replaceChildren(); if (items.length) content.append(createRail(category === 'LiveTV' ? 'Live TV' : category, items, category)); else showEmpty('No entries are available in this category yet.');
+      setHero(items.find(item => !isFolder(item)) || items[0] || null);
+    }));
+    page.querySelector('#uwiSearch').addEventListener('input', event => {
+      const query = event.target.value.trim().toLowerCase();
+      if (!query) { loadHome(); return; }
+      const matches = allEntries.filter(item => itemName(item).toLowerCase().includes(query) || itemOverview(item).toLowerCase().includes(query));
+      content.replaceChildren(); if (matches.length) content.append(createRail('Search results', matches.slice(0, 100), 'All')); else showEmpty('No titles match “' + event.target.value + '”.');
+      status.textContent = matches.length + ' search results';
+    });
+    page.addEventListener('pageshow', loadHome);
+    loadHome();
+  }());
+  </script>
+</div>
+</body>
+</html>

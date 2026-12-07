@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Universal Web Importer">
+  <defs>
+    <linearGradient id="uwi" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#9b6bff"/>
+      <stop offset="1" stop-color="#27c6e8"/>
+    </linearGradient>
+  </defs>
+  <rect x="3" y="3" width="58" height="58" rx="17" fill="#11131c"/>
+  <path d="M32 10 53 48a5 5 0 0 1-4.4 7.4H15.4A5 5 0 0 1 11 48L27.6 17.6A5 5 0 0 1 32 10Z" fill="none" stroke="url(#uwi)" stroke-width="5" stroke-linejoin="round"/>
+  <path d="m28 25 15 8.5L28 42V25Z" fill="#f7f8ff"/>
+</svg>

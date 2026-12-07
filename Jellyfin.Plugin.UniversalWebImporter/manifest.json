@@ -1,0 +1,14 @@
+{
+  "guid": "d6b7a6c4-8c2a-4e11-9f23-7b5a6c8d9012",
+  "name": "Universal Web Importer",
+  "description": "Cinematic discovery for authorised public movie, anime and live-TV sources inside Jellyfin.",
+  "overview": "RSS/Atom, supported static HTML and M3U catalogue browsing with metadata enrichment and supported remote playback.",
+  "owner": "community",
+  "category": "General",
+  "version": "0.4.0.0",
+  "targetAbi": "12.4.0.0",
+  "framework": "net10.0",
+  "artifacts": [
+    "Jellyfin.Plugin.UniversalWebImporter.dll"
+  ]
+}

@@ -1,0 +1,13 @@
+name: "Universal Web Importer"
+guid: "d6b7a6c4-8c2a-4e11-9f23-7b5a6c8d9012"
+version: "0.4.0.0"
+targetAbi: "12.4.0.0"
+framework: "net10.0"
+overview: "Browse authorised online media sources inside Jellyfin."
+description: "Five configurable sources for supported static web/RSS media catalogues and authorised M3U live-TV playlists."
+owner: "community"
+category: "General"
+artifacts:
+  - "Jellyfin.Plugin.UniversalWebImporter.dll"
+changelog: |-
+  First consolidated update: registers the IChannel provider, exposes a main-menu discovery page, retains the installed v0.3 plugin GUID and migrates legacy source settings. Includes RSS/Atom, static HTML, M3U, series/season/episode browsing and optional TMDb enrichment. Build and runtime testing are required before production use.

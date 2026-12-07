@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Universal Web Importer</title>
+    <style>
+        #UniversalWebImporterPage { --uwi-card: rgba(127, 127, 127, .09); --uwi-line: rgba(127,127,127,.24); }
+        #UniversalWebImporterPage .uwi-shell { max-width: 1120px; margin: 0 auto; }
+        #UniversalWebImporterPage .uwi-hero {
+            padding: 24px; border: 1px solid var(--uwi-line); border-radius: 18px;
+            background: linear-gradient(125deg, rgba(80,105,180,.23), var(--uwi-card));
+            margin-bottom: 18px;
+        }
+        #UniversalWebImporterPage .uwi-eyebrow { opacity: .72; font-size: .82em; letter-spacing: .08em; text-transform: uppercase; }
+        #UniversalWebImporterPage .uwi-hero h2 { margin: 5px 0 8px; font-size: 1.65em; }
+        #UniversalWebImporterPage .uwi-muted { opacity: .72; }
+        #UniversalWebImporterPage .uwi-stats { display:grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap:12px; margin: 16px 0 24px; }
+        #UniversalWebImporterPage .uwi-stat, #UniversalWebImporterPage .uwi-source {
+            border: 1px solid var(--uwi-line); border-radius: 14px; background: var(--uwi-card);
+        }
+        #UniversalWebImporterPage .uwi-stat { padding: 15px 17px; }
+        #UniversalWebImporterPage .uwi-stat strong { display:block; font-size:1.45em; margin-bottom:3px; }
+        #UniversalWebImporterPage .uwi-grid { display:grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap:13px; }
+        #UniversalWebImporterPage .uwi-source { padding:17px; transition: border-color .16s ease, transform .16s ease; }
+        #UniversalWebImporterPage .uwi-source:focus-within { border-color: var(--accent); transform: translateY(-1px); }
+        #UniversalWebImporterPage .uwi-source h3 { margin:0 0 3px; font-size:1.08em; }
+        #UniversalWebImporterPage .uwi-source .uwi-slot-sub { font-size:.84em; opacity:.68; margin-bottom:12px; }
+        #UniversalWebImporterPage .uwi-field { margin: 10px 0; }
+        #UniversalWebImporterPage .uwi-field label { display:block; margin-bottom:5px; font-size:.9em; }
+        #UniversalWebImporterPage .uwi-field input, #UniversalWebImporterPage .uwi-field select {
+            width:100%; box-sizing:border-box; min-height:42px; border-radius:9px;
+        }
+        #UniversalWebImporterPage .uwi-enabled { display:flex; align-items:center; gap:9px; margin-top:11px; }
+        #UniversalWebImporterPage .uwi-enabled input { width:auto; min-height:0; }
+        #UniversalWebImporterPage .uwi-actions { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:18px; }
+        #UniversalWebImporterPage .uwi-note { border-left:3px solid var(--accent); padding:10px 13px; margin:18px 0; background:var(--uwi-card); border-radius:0 9px 9px 0; }
+        #UniversalWebImporterPage #uwiMessage { min-height:1.5em; }
+        @media(max-width:720px) { #UniversalWebImporterPage .uwi-grid { grid-template-columns:1fr; } #UniversalWebImporterPage .uwi-stats { grid-template-columns:1fr; } }
+    </style>
+</head>
+<body>
+<div id="UniversalWebImporterPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-select,emby-checkbox">
+    <div data-role="content">
+        <div class="content-primary uwi-shell">
+            <section class="uwi-hero">
+                <div class="uwi-eyebrow">Jellyfin extension</div>
+                <h2>Universal Web Importer</h2>
+                <div class="uwi-muted">A single place to manage your authorised movie, anime and live-TV sources.</div>
+            </section>
+
+            <section class="uwi-stats" aria-label="Source summary">
+                <div class="uwi-stat"><strong id="uwiEnabledCount">0 / 5</strong><span class="uwi-muted">Enabled sources</span></div>
+                <div class="uwi-stat"><strong>5</strong><span class="uwi-muted">Available source slots</span></div>
+                <div class="uwi-stat"><strong id="uwiIntervalSummary">24 hours</strong><span class="uwi-muted">Refresh interval</span></div>
+            </section>
+
+            <h2>Website sources</h2>
+            <p class="uwi-muted">Add up to five HTTPS sources. RSS/Atom items can appear as catalogue cards even when they only link to an article; Play is available only when a supported direct media URL is supplied. Static HTML sources need supported structured video metadata or direct MP4/HLS links. Live TV sources use standard M3U playlists.</p>
+            <div id="uwiSources" class="uwi-grid"></div>
+
+            <section class="paperList" style="margin-top:22px;padding:17px;border-radius:14px;">
+                <h2 style="margin-top:0;">Refresh intervals</h2>
+                <div class="uwi-field">
+                    <label for="uwiScanInterval">Refresh the catalogue when opened after</label>
+                    <select id="uwiScanInterval" is="emby-select">
+                        <option value="6">6 hours</option>
+                        <option value="12">12 hours</option>
+                        <option value="24">24 hours</option>
+                        <option value="48">48 hours</option>
+                        <option value="72">3 days</option>
+                        <option value="168">7 days</option>
+                    </select>
+                </div>
+                <label class="uwi-enabled">
+                    <input id="uwiScheduledEnabled" type="checkbox" is="emby-checkbox">
+                    <span>Refresh automatically on the next visit after the selected interval</span>
+                </label>
+            </section>
+
+            <section class="uwi-source" style="margin-top:18px;">
+                <h2 style="margin-top:0;">Optional TMDb enrichment</h2>
+                <p class="uwi-muted">Fill missing descriptions, posters, ratings, cast/crew and official trailer links using The Movie Database. A TMDb Read Access Token is required. Only exact title matches are accepted.</p>
+                <label class="uwi-enabled">
+                    <input id="uwiTmdbEnabled" type="checkbox" is="emby-checkbox">
+                    <span>Enable TMDb metadata enrichment</span>
+                </label>
+                <div class="uwi-field">
+                    <label for="uwiTmdbToken">TMDb API Read Access Token</label>
+                    <input id="uwiTmdbToken" type="password" is="emby-input" autocomplete="new-password" maxlength="4096" placeholder="Paste your TMDb Read Access Token">
+                </div>
+                <p class="uwi-muted">The token is stored in Jellyfin plugin configuration. Do not share it. Attribution required: “This product uses the TMDb API but is not endorsed or certified by TMDb.” Commercial use may require a separate license.</p>
+            </section>
+
+            <div class="uwi-actions">
+                <button id="uwiSave" is="emby-button" type="button" class="raised button-submit">
+                    <span>Save settings</span>
+                </button>
+                <span id="uwiMessage" class="uwi-muted" role="status" aria-live="polite"></span>
+            </div>
+            <div class="uwi-note">
+                <strong>Source compatibility:</strong> RSS/Atom entries can be browsed as metadata-only cards; a direct MP4/HLS enclosure is required for playback. Supported static HTML pages and standard M3U playlists can expose playable media when the provider supplies compatible public URLs. Playback also depends on Jellyfin/FFmpeg compatibility. Refresh occurs on the next visit after the selected interval; it is not an always-running background scan. Add only sources you own or are authorised to access; DRM, paywalls and access controls are not bypassed.
+            </div>
+        </div>
+    </div>
+    <script>
+    (function () {
+        'use strict';
+        const pluginId = 'd6b7a6c4-8c2a-4e11-9f23-7b5a6c8d9012';
+        const categories = [
+            { value: 'Movies', label: 'Movies' },
+            { value: 'Anime', label: 'Anime' },
+            { value: 'LiveTV', label: 'Live TV' }
+        ];
+        let currentConfig = {};
+
+        const page = document.querySelector('#UniversalWebImporterPage');
+        const sourceHost = page.querySelector('#uwiSources');
+        const message = page.querySelector('#uwiMessage');
+
+        function makeField(labelText, control) {
+            const wrap = document.createElement('div');
+            wrap.className = 'uwi-field';
+            const label = document.createElement('label');
+            label.textContent = labelText;
+            label.htmlFor = control.id;
+            wrap.append(label, control);
+            return wrap;
+        }
+
+        function makeInput(id, type, value, placeholder) {
+            const input = document.createElement('input');
+            input.id = id;
+            input.type = type;
+            input.value = value || '';
+            input.placeholder = placeholder || '';
+            input.setAttribute('is', 'emby-input');
+            if (type === 'text') input.maxLength = 80;
+            return input;
+        }
+
+        function renderSources(sources) {
+            sourceHost.replaceChildren();
+            for (let slot = 1; slot <= 5; slot++) {
+                const source = sources.find(x => Number(x.Slot) === slot) || sources[slot - 1] || {};
+                const card = document.createElement('section');
+                card.className = 'uwi-source';
+                card.dataset.slot = String(slot);
+
+                const heading = document.createElement('h3');
+                heading.textContent = source.Name || `Website ${slot}`;
+                const sub = document.createElement('div');
+                sub.className = 'uwi-slot-sub';
+                sub.textContent = `SOURCE SLOT ${String(slot).padStart(2, '0')}`;
+                card.append(heading, sub);
+
+                const name = makeInput(`uwiName${slot}`, 'text', source.Name || `Website ${slot}`, 'e.g. My Movie Source');
+                name.dataset.field = 'Name';
+                const url = makeInput(`uwiUrl${slot}`, 'url', source.Url || '', 'https://example.com');
+                url.dataset.field = 'Url';
+                const category = document.createElement('select');
+                category.id = `uwiCategory${slot}`;
+                category.setAttribute('is', 'emby-select');
+                category.dataset.field = 'Category';
+                categories.forEach(item => {
+                    const option = document.createElement('option');
+                    option.value = item.value;
+                    option.textContent = item.label;
+                    category.append(option);
+                });
+                category.value = categories.some(x => x.value === source.Category || (x.value === 'LiveTV' && source.Category === 'Live TV'))
+                    ? (source.Category === 'Live TV' ? 'LiveTV' : source.Category) : 'Movies';
+
+                const format = document.createElement('select');
+                format.id = `uwiFormat${slot}`;
+                format.setAttribute('is', 'emby-select');
+                format.dataset.field = 'Format';
+                [
+                    { value: 'Auto', label: 'Auto detect' },
+                    { value: 'RSS', label: 'RSS' },
+                    { value: 'Atom', label: 'Atom' },
+                    { value: 'HTML', label: 'Static HTML' },
+                    { value: 'M3U', label: 'M3U playlist' }
+                ].forEach(optionData => {
+                    const option = document.createElement('option');
+                    option.value = optionData.value;
+                    option.textContent = optionData.label;
+                    format.append(option);
+                });
+                format.value = ['Auto', 'RSS', 'Atom', 'HTML', 'M3U'].includes(source.Format) ? source.Format : 'Auto';
+
+                const enabledLabel = document.createElement('label');
+                enabledLabel.className = 'uwi-enabled';
+                const enabled = document.createElement('input');
+                enabled.type = 'checkbox';
+                enabled.setAttribute('is', 'emby-checkbox');
+                enabled.dataset.field = 'Enabled';
+                enabled.checked = Boolean(source.Enabled);
+                const enabledText = document.createElement('span');
+                enabledText.textContent = 'Enable this source';
+                enabledLabel.append(enabled, enabledText);
+
+                card.append(makeField('Display name', name), makeField('Website URL', url), makeField('Category', category), makeField('Format', format), enabledLabel);
+                sourceHost.append(card);
+            }
+            updateSummary();
+        }
+
+        function updateSummary() {
+            const enabled = sourceHost.querySelectorAll('[data-field="Enabled"]:checked').length;
+            page.querySelector('#uwiEnabledCount').textContent = `${enabled} / 5`;
+            page.querySelector('#uwiIntervalSummary').textContent = `${page.querySelector('#uwiScanInterval').value} hours`;
+        }
+
+        function readSources() {
+            return [...sourceHost.querySelectorAll('.uwi-source')].map(card => {
+                const get = field => card.querySelector(`[data-field="${field}"]`);
+                const name = get('Name').value.trim();
+                const urlText = get('Url').value.trim();
+                let categoryValue = get('Category').value;
+                let formatValue = get('Format').value;
+                if (categoryValue === 'LiveTV' || formatValue === 'M3U') { categoryValue = 'LiveTV'; formatValue = 'M3U'; }
+                if (urlText) {
+                    let parsed;
+                    try { parsed = new URL(urlText); }
+                    catch { throw new Error(`Website ${card.dataset.slot}: enter a valid URL.`); }
+                    if (parsed.protocol !== 'https:' || parsed.username || parsed.password) {
+                        throw new Error(`Website ${card.dataset.slot}: use an HTTPS URL without embedded credentials.`);
+                    }
+                }
+                return {
+                    Slot: Number(card.dataset.slot),
+                    Name: name || `Website ${card.dataset.slot}`,
+                    Url: urlText,
+                    Category: categoryValue,
+                    Format: formatValue,
+                    Enabled: get('Enabled').checked
+                };
+            });
+        }
+
+        async function loadConfig() {
+            Dashboard.showLoadingMsg();
+            try {
+                currentConfig = await ApiClient.getPluginConfiguration(pluginId);
+                const sources = Array.isArray(currentConfig.Sources) ? currentConfig.Sources : [];
+                renderSources(sources);
+                const interval = String(currentConfig.ScanIntervalHours || 24);
+                page.querySelector('#uwiScanInterval').value = interval;
+                page.querySelector('#uwiScheduledEnabled').checked = currentConfig.EnableAutoRefresh !== false;
+                page.querySelector('#uwiTmdbEnabled').checked = currentConfig.EnableTmdbEnrichment === true;
+                page.querySelector('#uwiTmdbToken').value = currentConfig.TmdbReadAccessToken || '';
+                updateSummary();
+                message.textContent = '';
+            } catch (error) {
+                message.textContent = `Could not load settings: ${error.message || error}`;
+            } finally {
+                Dashboard.hideLoadingMsg();
+            }
+        }
+
+        async function saveConfig() {
+            Dashboard.showLoadingMsg();
+            message.textContent = '';
+            try {
+                const sources = readSources();
+                currentConfig.Sources = sources;
+                currentConfig.ScanIntervalHours = Number(page.querySelector('#uwiScanInterval').value);
+                currentConfig.EnableAutoRefresh = page.querySelector('#uwiScheduledEnabled').checked;
+                currentConfig.EnableTmdbEnrichment = page.querySelector('#uwiTmdbEnabled').checked;
+                currentConfig.TmdbReadAccessToken = page.querySelector('#uwiTmdbToken').value.trim();
+                if (currentConfig.EnableTmdbEnrichment && !currentConfig.TmdbReadAccessToken) throw new Error('Enter a TMDb Read Access Token or disable enrichment.');
+                const result = await ApiClient.updatePluginConfiguration(pluginId, currentConfig);
+                Dashboard.processPluginConfigurationUpdateResult(result);
+                message.textContent = 'Settings saved. Open Universal Web Importer in the main Jellyfin menu to browse your catalogue.';
+                updateSummary();
+            } catch (error) {
+                message.textContent = `Settings were not saved: ${error.message || error}`;
+                Dashboard.hideLoadingMsg();
+            }
+        }
+
+        page.addEventListener('pageshow', loadConfig);
+        page.querySelector('#uwiSave').addEventListener('click', saveConfig);
+        page.querySelector('#uwiScanInterval').addEventListener('change', updateSummary);
+    }());
+    </script>
+</div>
+</body>
+</html>
