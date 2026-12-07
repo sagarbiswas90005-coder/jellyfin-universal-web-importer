@@ -223,7 +223,7 @@ public sealed class StaticHtmlCatalogueAdapter
         JsonElement? tvEpisode = schemaObjects.Where(IsTvEpisode).Select(item => (JsonElement?)item).FirstOrDefault();
         JsonElement? movie = schemaObjects.Where(IsMovieLike).Select(item => (JsonElement?)item).FirstOrDefault();
         JsonElement? videoObject = schemaObjects.Where(IsVideoObject).Select(item => (JsonElement?)item).FirstOrDefault();
-        var metadata = tvEpisode ?? movie ?? videoObject;
+        JsonElement? metadata = tvEpisode.HasValue ? tvEpisode : movie.HasValue ? movie : videoObject;
         var media = FindDirectMedia(pageUri, html, videoObject ?? metadata);
         if (media is null) return null;
 
