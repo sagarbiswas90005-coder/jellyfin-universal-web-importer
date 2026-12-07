@@ -331,7 +331,7 @@ public sealed class TmdbMetadataAdapter
             ? value.GetString() : null;
 
     private static bool IsSafeImagePath(string? path) =>
-        !string.IsNullOrWhiteSpace(path) && path.StartsWith('/', StringComparison.Ordinal) &&
+        !string.IsNullOrWhiteSpace(path) && path.StartsWith("/", StringComparison.Ordinal) &&
         !path.StartsWith("//", StringComparison.Ordinal) && !path.Contains("..", StringComparison.Ordinal) && path.Length <= 300;
 
     private static bool SameTitle(string expected, string? actual) =>
