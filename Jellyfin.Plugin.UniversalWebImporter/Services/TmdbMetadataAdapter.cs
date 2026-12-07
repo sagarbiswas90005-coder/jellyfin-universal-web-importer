@@ -50,9 +50,9 @@ public sealed class TmdbMetadataAdapter
                     ReadString(candidate, "name") ?? ReadString(candidate, "original_name");
                 if (!SameTitle(item.Title, candidateTitle)) continue;
                 var release = ReadString(candidate, mediaType == "tv" ? "first_air_date" : "release_date");
-                if (year.HasValue &&
-                    (!DateTime.TryParse(release, CultureInfo.InvariantCulture, DateTimeStyles.None, out var releaseDate) || releaseDate.Year != year.Value))
-                    continue;
+                if (year.HasValue && mediaType == "movie" &&
+    (!DateTime.TryParse(release, CultureInfo.InvariantCulture, DateTimeStyles.None, out var releaseDate) || releaseDate.Year != year.Value))
+    continue;
                 match = candidate;
                 matchedMediaType = mediaType;
                 break;
@@ -66,9 +66,10 @@ public sealed class TmdbMetadataAdapter
             var title = ReadString(root, "title") ?? ReadString(root, "name");
             if (!SameTitle(item.Title, title)) return item;
             var detailDate = ReadString(root, matchedMediaType == "tv" ? "first_air_date" : "release_date");
-            if (year.HasValue &&
-                (!DateTime.TryParse(detailDate, CultureInfo.InvariantCulture, DateTimeStyles.None, out var detailReleaseDate) || detailReleaseDate.Year != year.Value))
-                return item;
+            if (year.HasValue && matchedMediaType == "movie" &&
+    DateTime.TryParse(detailDate, CultureInfo.InvariantCulture, DateTimeStyles.None, out var detailReleaseDate) &&
+    detailReleaseDate.Year != year.Value)
+    return item;
 
             var people = new List<CatalogPerson>(item.People);
             AddCredits(root, "credits", people);
