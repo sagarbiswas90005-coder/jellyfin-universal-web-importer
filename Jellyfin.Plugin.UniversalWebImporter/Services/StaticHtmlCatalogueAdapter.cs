@@ -220,9 +220,9 @@ public sealed class StaticHtmlCatalogueAdapter
         // Prefer a TVEpisode object over a related TVSeries object when both are present.
         // Otherwise a page can accidentally be represented as the whole series rather than
         // the playable episode advertised by its direct media URL.
-        var tvEpisode = schemaObjects.FirstOrDefault(IsTvEpisode);
-        var movie = schemaObjects.FirstOrDefault(IsMovieLike);
-        var videoObject = schemaObjects.FirstOrDefault(IsVideoObject);
+        JsonElement? tvEpisode = schemaObjects.Where(IsTvEpisode).Select(item => (JsonElement?)item).FirstOrDefault();
+        JsonElement? movie = schemaObjects.Where(IsMovieLike).Select(item => (JsonElement?)item).FirstOrDefault();
+        JsonElement? videoObject = schemaObjects.Where(IsVideoObject).Select(item => (JsonElement?)item).FirstOrDefault();
         var metadata = tvEpisode ?? movie ?? videoObject;
         var media = FindDirectMedia(pageUri, html, videoObject ?? metadata);
         if (media is null) return null;
